@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Digital Cute Envelope</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Google Fonts for Handwritten and Bubbly fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Fredoka+One&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: radial-gradient(ellipse 90% 65% at 50% 40%, #fceaffcc 72%, #d9eaffcc 100%);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Pacifico', cursive;
+    }
+
+    .glow-bg {
+      position: fixed;
+      z-index: 0;
+      left: 0; top: 0; width: 100vw; height: 100vh;
+      pointer-events: none;
+      background: radial-gradient(circle 30vw at 60% 35%, #ffe4f0 40%, transparent 75%) ,
+                  radial-gradient(circle 35vw at 35% 65%, #eaf8ff 40%, transparent 75%) ;
+      filter: blur(40px);
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      width: 340px;
+      max-width: 94vw;
+      height: 520px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      background: none;
+      user-select: none;
+    }
+
+    /* Envelope styles */
+    .envelope {
+      width: 290px;
+      height: 210px;
+      position: relative;
+      cursor: pointer;
+      background: none;
+      border-radius: 28px 28px 32px 32px;
+      box-shadow: 0 9px 36px 0 rgba(184,163,206,.18), 0 2px 7px 0 rgba(184,163,206,.18);
+      transition: box-shadow 0.2s;
+    }
+
+    .envelope:hover {
+      box-shadow: 0 15px 45px 0 rgba(184,163,206,.24), 0 3px 12px 0 rgba(184,163,206,.19);
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 80px;
+      background: linear-gradient(120deg, #ffe0ec 70%, #ddefff 100%);
+      border-radius: 28px 28px 40px 40px/ 42px 42px 8px 8px;
+      box-shadow: 0 2px 18px 0 rgba(184,163,206,.17);
+      z-index: 3;
+      transform-origin: top center;
+      transition: transform 0.9s cubic-bezier(.42,1.57,.31,1), box-shadow 0.6s;
+      will-change: transform;
+    }
+
+    .envelope-body {
+      position: absolute;
+      top: 35px; left: 0;
+      width: 100%; height: 140px;
+      background: linear-gradient(100deg, #fff4fd 55%, #f3f8fd 100%);
+      border-radius: 0 0 32px 32px/ 0 0 25px 25px;
+      border: 2.5px solid #eadcf6;
+      box-shadow: 0 2px 8px 0 rgba(184,163,206,.10);
+      z-index: 2;
+    }
+    .envelope-flap.animated {
+      transform: rotateX(150deg) scale(1, 0.98) translateY(-5px);
+      box-shadow: 0 8px 20px 0 rgba(200,180,230,0.22);
+    }
+
+    /* Sparkles */
+    .sparkle {
+      position: absolute;
+      pointer-events: none;
+      width: 30px; height: 30px;
+      background: url('https://cdn.jsdelivr.net/gh/twitter/twemoji@13.1.0/assets/72x72/2728.png') no-repeat center/contain;
+      animation: sparkle-fade 3s infinite alternate linear;
+      opacity: 0.9;
+    }
+    .sparkle.s1 { left: 12px; top: 18px; }
+    .sparkle.s2 { right: 15px; top: 50px; width:24px; height:24px;}
+    .sparkle.s3 { left: 65px; bottom: 21px; width:19px; height:19px;}
+    @keyframes sparkle-fade {
+      0% { opacity: 0.7; transform: scale(0.9) rotate(0deg);}
+      50% { opacity: 1; transform: scale(1.10) rotate(15deg);}
+      100% { opacity: 0.75; transform: scale(1.02) rotate(-13deg);}
+    }
+
+    /* Heart accent */
+    .heart-accent {
+      position: absolute;
+      right: 35px; top: 27px;
+      font-size: 1.4rem; pointer-events: none;
+      color: #ffb8e3;
+      text-shadow: 0 2px 8px #fff2f9;
+      animation: heart-bounce 1.6s infinite alternate cubic-bezier(.47,1.64,.55,1.08);
+    }
+    @keyframes heart-bounce {
+      0% { transform: scale(1);}
+      50% { transform: scale(1.15);}
+      100% {transform: scale(1);}
+    }
+
+    /* Tap Hint */
+    .tap-hint {
+      position: absolute;
+      top: 235px; left: 50%; transform: translateX(-50%);
+      background: rgba(255,251,255,0.94);
+      color: #f176be;
+      font-family: 'Pacifico', cursive;
+      font-size: 1.21rem;
+      border-radius: 24px;
+      padding: 0.3em 0.9em;
+      box-shadow: 0 1px 8px 0 rgba(200,176,215,0.09);
+      opacity: 0.89;
+      z-index: 5;
+      animation: tap-pulse 2.1s infinite cubic-bezier(.39,1.58,.42,1.08);
+      display: block;
+      pointer-events: none;
+    }
+    @keyframes tap-pulse {
+      0%,100% {transform:translateX(-50%) scale(1);}
+      50% {transform:translateX(-50%) scale(1.06);}
+    }
+
+
+    /* Letter Card ----------------- */
+    .letter-card {
+      position: absolute;
+      top: 0; left: 50%; transform: translateX(-50%) translateY(0);
+      width: 310px; max-width: 100vw;
+      min-height: 413px; max-height: 96vw;
+      border-radius: 33px;
+      background: rgba(253,250,255,0.98);
+      box-shadow: 0 8px 54px 0 rgba(195,170,210,0.21);
+      border: 2px solid #f0e3fa;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 26px 18px 24px 18px;
+      z-index: 10;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.9s cubic-bezier(.48,1.29,.42,1), transform 1s cubic-bezier(.48,1.29,.42,1);
+    }
+    .letter-card.opened {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(13px);
+      animation: letter-bounce 0.9s cubic-bezier(.59,1.55,.48,1);
+    }
+    @keyframes letter-bounce {
+      0% {transform:translateX(-50%) scale(0.84);}
+      70% {transform:translateX(-50%) scale(1.04);}
+      100%{transform:translateX(-50%) scale(1);}
+    }
+
+    /* Photo frame, polaroid/circle */
+    .photo-frame {
+      width: 98px; height: 98px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #fff8fb 85%, #dbefff 100%);
+      border: 2.8px solid #fddeed;
+      box-shadow: 0 4px 12px 0 rgba(225,195,220,0.11);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+      margin-top: 8px; margin-bottom: 18px;
+      position: relative;
+    }
+    .photo-frame img {
+      width: 96px; height: 96px;
+      object-fit: cover; border-radius: 50%;
+      box-shadow: 0 2px 8px #ffe3f2a8;
+      background: #ffe6f8;
+    }
+    .photo-placeholder {
+      width: 96px; height: 96px; display: flex; align-items: center; justify-content: center;
+      border-radius: 50%;
+      background: #fde6ef;
+      color: #f7a9d3;
+      font-size: 1.6rem;
+      font-family: 'Fredoka One', cursive;
+    }
+
+    /* Headline - bubbly bold font */
+    .letter-main-headline {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: .01em;
+      color: #f9a3e0;
+      margin-bottom: 13px;
+      text-align: center;
+      background: linear-gradient(90deg,#dbeeff 50%, #ffe9f9 100%);
+      border-radius: 13px;
+      padding: 6px 19px 6px 19px;
+      text-shadow: 0 2px 10px #fcf5fd, 0 1px 6px #e7f4fc;
+      box-shadow: 0 2px 10px #fce7eb60;
+    }
+
+    /* Main Text */
+    .letter-main-text {
+      font-size: 1.27rem;
+      color: #f166ba;
+      margin-bottom: 13px;
+      font-family: 'Pacifico', cursive;
+      text-align: center;
+      background: none;
+      line-height: 1.42;
+      text-shadow: 0 2px 10px #ffeffe50, 0 1px 7px #e3eefe45;
+    }
+
+    /* Subtext */
+    .letter-subtext {
+      font-size: 1.09rem;
+      color: #b2b0c0;
+      font-family: 'Pacifico', cursive;
+      text-align: center;
+      margin-bottom: 7px;
+      letter-spacing: 0.01em;
+    }
+
+    /* Upload photo button */
+    .upload-btn {
+      position: absolute;
+      bottom: 28px; left: 50%; transform: translateX(-50%);
+      background: #fde6ef;
+      border: none;
+      color: #f679c2;
+      font-family: 'Fredoka One', cursive;
+      font-size: 0.98rem;
+      padding: 7px 19px;
+      border-radius: 16px;
+      box-shadow: 0 1px 5px #ffeceb48;
+      cursor: pointer;
+      z-index: 10;
+      transition: background 0.3s;
+    }
+    .upload-btn:hover {
+      background: #fff0f9;
+    }
+    /* Animated sticker */
+    .animated-sticker {
+      position: absolute;
+      right: 29px; bottom: 62px;
+      width: 50px; height: 50px;
+      z-index: 13;
+      pointer-events: none;
+      animation: sticker-hop 2s infinite cubic-bezier(.37,1.66,.43,.97);
+    }
+    @keyframes sticker-hop {
+      0%,100% {transform:scale(0.93) translateY(1px);}
+      40% {transform:scale(1.03) translateY(-23px);}
+      60% {transform:scale(1.07);}
+      85% {transform:scale(1.02);}
+    }
+    /* Bunny SVG for sticker */
+    .sticker-bunny {
+      width: 100%; height: 100%;
+      display: block;
+    }
+
+    /* Responsive for small screens */
+    @media (max-width: 400px) {
+      .container { width: 98vw; max-width: 370px; }
+      .envelope, .letter-card { width: 92vw; min-width: 220px; }
+      .letter-card { padding: 12px 3vw; }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow-bg"></div>
+  <div class="container">
+    <!-- Envelope -->
+    <div class="envelope" id="envelope">
+      <div class="envelope-flap" id="envelopeFlap"></div>
+      <div class="envelope-body"></div>
+      <div class="sparkle s1"></div>
+      <div class="sparkle s2"></div>
+      <div class="sparkle s3"></div>
+      <div class="heart-accent">💗</div>
+      <div class="tap-hint" id="tapHint">Tap to open 💌</div>
+    </div>
+
+    <!-- Letter Card, hidden at first -->
+    <div class="letter-card" id="letterCard">
+      <span class="letter-main-headline">You are the best girlfriend ever 🐰✨</span>
+      <div class="photo-frame" id="photoFrame">
+        <span class="photo-placeholder" id="photoPlaceholder">+</span>
+        <!-- Img injects here -->
+      </div>
+      <span class="letter-main-text">
+        You are the best girlfriend 💗 <br>
+        Thank you for being you.<br>
+        I love you!
+      </span>
+      <span class="letter-subtext"></span>
+      <!-- Upload photo button (for user) -->
+      <input type="file" id="uploadInput" style="display: none;" accept="image/*">
+      <button class="upload-btn" id="uploadBtn">Add your photo 🖼️</button>
+      <!-- Animated Sticker: Bunny -->
+      <div class="animated-sticker">
+        <svg class="sticker-bunny" viewBox="0 0 64 64" fill="none">
+          <ellipse cx="32" cy="40" rx="25.5" ry="18" fill="#FFF6F9"/>
+          <ellipse cx="19" cy="25" rx="6" ry="15" fill="#FFE7F0"/>
+          <ellipse cx="45" cy="24" rx="5.5" ry="15" fill="#E7F7FF"/>
+          <ellipse cx="32" cy="35" rx="14" ry="14" fill="#FFF0FB"/>
+          <ellipse cx="32" cy="45" rx="10" ry="7" fill="#FFF5FD"/>
+          <ellipse cx="35" cy="38" rx="2.9" ry="2.7" fill="#EEC5E5"/>
+          <ellipse cx="29" cy="38" rx="2.6" ry="2.7" fill="#E6BADB"/>
+          <ellipse cx="32" cy="44" rx="3.5" ry="2.2" fill="#FCA3E1"/>
+          <ellipse cx="32" cy="49" rx="2" ry="1" fill="#FED2F3"/>
+          <circle cx="32" cy="41" r="1.4" fill="#FFFFFF"/>
+          <ellipse cx="24" cy="32" rx="1.4" ry="2.3" fill="#FCA3E1"/>
+          <ellipse cx="40" cy="32" rx="1.4" ry="2.1" fill="#FCA3E1"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+<script>
+  // Envelope Opening Animation
+  const envelope = document.getElementById('envelope');
+  const envelopeFlap = document.getElementById('envelopeFlap');
+  const letterCard = document.getElementById('letterCard');
+  const tapHint = document.getElementById('tapHint');
+  let opened = false;
+
+  envelope.addEventListener('click', () => {
+    if (opened) return;
+    opened = true;
+    envelopeFlap.classList.add('animated');
+    tapHint.style.display = 'none';
+
+    setTimeout(() => {
+      letterCard.classList.add('opened');
+      envelope.style.opacity = '0.15';
+      envelope.style.pointerEvents = 'none';
+    }, 800);
+  });
+
+  // Upload photo logic
+  const uploadBtn = document.getElementById("uploadBtn");
+  const uploadInput = document.getElementById("uploadInput");
+  const photoFrame = document.getElementById("photoFrame");
+  const photoPlaceholder = document.getElementById("photoPlaceholder");
+
+  uploadBtn.addEventListener("click", () => uploadInput.click());
+  uploadInput.addEventListener("change", function() {
+    if (!this.files || !this.files[0]) return;
+    const file = this.files[0];
+    const url = URL.createObjectURL(file);
+    const img = document.createElement("img");
+    img.src = url;
+    img.alt = "Your girlfriend";
+    img.onload = function() {
+      URL.revokeObjectURL(url);
+    };
+    // Remove previous img/placeholder
+    photoFrame.querySelectorAll('img, .photo-placeholder')
+      .forEach(x => x.remove());
+    photoFrame.appendChild(img);
+    uploadBtn.textContent = "Change photo 🖼️";
+  });
+
+  // Optional: Tap envelope on mobile if no click detected after 2 secs (demo-friendly)
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(()=>{
+      if (!opened && window.innerWidth < 501) {
+        tapHint.style.opacity = "0.98";
+        tapHint.style.display = "block";
+      }
+    }, 1200);
+  });
+</script>
+</body>
+</html>
